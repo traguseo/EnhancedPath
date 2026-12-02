@@ -31,9 +31,9 @@ Whether you're guiding reps through a lead status workflow, enforcing data quali
 
 ## Deployment & Setup Information
 
-[Install In Production](https://login.salesforce.com/packaging/installPackage.apexp?p0=04tgL000000iGttQAE)
+[Install In Production](https://login.salesforce.com/packaging/installPackage.apexp?p0=04tgL000000lfKfQAI)
 
-[Install In Sandbox](https://test.salesforce.com/packaging/installPackage.apexp?p0=04tgL000000iGttQAE)
+[Install In Sandbox](https://test.salesforce.com/packaging/installPackage.apexp?p0=04tgL000000lfKfQAI)
 
 1. After installing, you'll need to configure the component by creating `EnhancedPathConfiguration__mdt` records for the object(s), record type(s), picklist field(s), and picklist value(s) you want to use it with. There are a couple of ways to get those initial records in place:
    1. Run the `QueueableSyncPathAssistants` job once manually (anon apex snippet: `System.enqueueJob(new QueueableSyncPathAssistants());`)
@@ -71,7 +71,7 @@ Whether you're guiding reps through a lead status workflow, enforcing data quali
 
 > **NOTE:** The `DeveloperName` of each `EnhancedPathConfiguration__mdt` does not matter outside of the sync job. The sync job uses a standardized format to name each record but if you're managing them manually you can name them whatever makes sense for your org. There is no duplicate protection built into the custom metadata records, so be careful with having the sync job running on a schedule if you are planning to manage the `EnhancedPathConfiguration__mdt` records manually, as it can create duplicates if it runs and finds existing Path Settings that don't have a corresponding `EnhancedPathConfiguration__mdt` record with the expected `DeveloperName` format.
 
-## Flow Input/Output Details and Overriding Toast Messages
+## Flow Input/Output Details, Overriding Toast Messages, and Optionally Redirecting On Success/Override
 
 1. The LWC always passes the same inputs to flow, these cannot be customized. They are 5 text variables and the expected names are: 
    1. `newValue`
@@ -80,6 +80,7 @@ Whether you're guiding reps through a lead status workflow, enforcing data quali
    4. `objectApiName`
    5. `recordId`
 2. The toast that is sent when a flow finishes can be controlled and customized using a boolean flow output variable named `enhancedPathOverride` and setting it's value to `true`. To customize the toast title, message, and variant use flow text output variables named `toastTitle`, `toastMessage`, and `toastVariant` [(see lightning-toast specs for list of variants)](https://developer.salesforce.com/docs/component-library/bundle/lightning-toast/specification)
+3. In addition to overriding the toast, you may optionally redirect internal users (experience cloud not yet supported for this feature) to a record page upon success flow completion (or if you set the `enhancedPathOverride` to true). To do this, set a text flow output variable named `recordIdToRedirectTo` to the record ID you want the user to land on.
 
 >**NOTE:** There's a gotcha when using a combination of fault paths, subflows, and flow output variables!
 >
@@ -92,6 +93,8 @@ I have a flow for each object where I use the Enhanced Path component that I cal
 All of my picklist values where I want to perform some pre-commit validation are configured via `EnhancedPathConfiguration__mdt` records that have the router flow as their `FlowApiName__c`.
 
 This allows you to reuse most, if not all of your existing screen flows with the component, and only use the router flow to handle the logic of which flow to call when, based on the context of the record and picklist value.
+
+One way I use `recordIdToRedirectTo` is as part of a custom lead conversion flow. When users complete that successfully, they're automatically redirected to the `ConvertedOpportunityId` from the Lead.
 
 ## Migration To v1.2+
 

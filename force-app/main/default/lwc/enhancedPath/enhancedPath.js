@@ -13,8 +13,9 @@ import createAndSaveLogEntry from "@salesforce/apex/EnhancedPathController.creat
 import modal from "c/enhancedPathModal";
 import { loadScript } from "lightning/platformResourceLoader";
 import JSConfetti from "@salesforce/resourceUrl/jsConfetti";
+import { NavigationMixin } from "lightning/navigation";
 
-export default class EnhancedPath extends LightningElement {
+export default class EnhancedPath extends NavigationMixin(LightningElement) {
     @api recordId;
     @api objectApiName;
     @api fieldApiName;
@@ -592,6 +593,7 @@ export default class EnhancedPath extends LightningElement {
                     this.currentValue = this.selectedValue;
                     this.currentLabel = this.selectedLabel;
                     this._showConfettiIfRelevant();
+                    this._redirectIfRelevant(result);
                 } else if (result.enhancedPathStatus === "error") {
                     this._logErrorAndToast(
                         `Error updating ${this.fieldLabel} to ${this.selectedLabel}!`,
@@ -613,6 +615,7 @@ export default class EnhancedPath extends LightningElement {
                         this.selectedValue = this.groupingBackendValue;
                         this.selectedLabel = this.groupingLabel;
                     }
+                    this._redirectIfRelevant(result);
                 } else if (result.enhancedPathStatus === "groupingSelected") {
                     this.selectedValue = result.groupingValue;
                     this.selectedLabel = result.groupingLabel;
@@ -644,6 +647,19 @@ export default class EnhancedPath extends LightningElement {
                 confettiNumber: 120,
                 confettiRadius: 10
             });
+        }
+    }
+
+    _redirectIfRelevant(result) {
+        const recordIdToRedirectTo =
+            typeof result?.recordIdToRedirectTo === "string" ? result.recordIdToRedirectTo.trim() : "";
+        //check that it matches the shape of an id (15 or 18 characters, and isn't the record we're already on)
+        if (/^[a-zA-Z0-9]{15}([a-zA-Z0-9]{3})?$/.test(recordIdToRedirectTo) && recordIdToRedirectTo !== this.recordId) {
+            const pageReference = {
+                type: "standard__recordPage",
+                attributes: { recordId: recordIdToRedirectTo, actionName: "view" }
+            };
+            this[NavigationMixin.Navigate](pageReference);
         }
     }
 

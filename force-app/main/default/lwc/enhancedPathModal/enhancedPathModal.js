@@ -66,10 +66,16 @@ export default class EnhancedPathModal extends LightningModal {
                     enhancedPathStatus: "override",
                     toastTitle: outputVariables.find((variable) => variable.name === "toastTitle")?.value,
                     toastMessage: outputVariables.find((variable) => variable.name === "toastMessage")?.value,
-                    toastVariant: outputVariables.find((variable) => variable.name === "toastVariant")?.value
+                    toastVariant: outputVariables.find((variable) => variable.name === "toastVariant")?.value,
+                    recordIdToRedirectTo: outputVariables.find((variable) => variable.name === "recordIdToRedirectTo")
+                        ?.value
                 });
             } else {
-                this.close({ enhancedPathStatus: "success" });
+                this.close({
+                    enhancedPathStatus: "success",
+                    recordIdToRedirectTo: outputVariables.find((variable) => variable.name === "recordIdToRedirectTo")
+                        ?.value
+                });
             }
         }
     }
